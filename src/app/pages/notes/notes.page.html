@@ -1,0 +1,125 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>My Notes</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="exportNotes()">
+        <ion-icon slot="icon-only" name="copy-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <!-- Search Bar -->
+  <ion-toolbar color="primary">
+    <ion-searchbar
+      [debounce]="300"
+      placeholder="Search notes..."
+      (ionInput)="onSearch($event)"
+      [(ngModel)]="searchQuery"
+    ></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Pull to Refresh -->
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Notes Count -->
+  <div class="notes-header">
+    <ion-chip color="primary">
+      <ion-icon name="document-text-outline"></ion-icon>
+      <ion-label>{{ notes.length }} {{ notes.length === 1 ? 'Note' : 'Notes' }}</ion-label>
+    </ion-chip>
+  </div>
+
+  <!-- Empty State -->
+  @if (filteredNotes.length === 0) {
+    <div class="empty-state">
+      <ion-icon name="document-text-outline"></ion-icon>
+      <h2>No notes yet</h2>
+      <p>
+        @if (searchQuery) {
+          No notes match your search
+        } @else {
+          Tap the + button to create your first note
+        }
+      </p>
+      @if (!searchQuery) {
+        <ion-button (click)="createQuickNote()">
+          <ion-icon slot="start" name="add-outline"></ion-icon>
+          Create Note
+        </ion-button>
+      }
+    </div>
+  }
+
+  <!-- Notes List -->
+  <ion-list class="notes-list">
+    @for (note of filteredNotes; track note.id) {
+      <ion-item-sliding>
+        <ion-item button (click)="openNote(note)" detail="true">
+          <div class="note-content" slot="start">
+            <div class="note-icon">
+              <ion-icon name="document-text-outline" color="primary"></ion-icon>
+            </div>
+          </div>
+
+          <ion-label>
+            <h2 class="note-title">{{ note.title }}</h2>
+            <p class="note-preview">{{ getPreview(note.content) }}</p>
+            <div class="note-meta">
+              <span class="note-date">
+                <ion-icon name="time-outline"></ion-icon>
+                {{ formatDate(note.updatedAt) }}
+              </span>
+              <span class="note-words">
+                {{ getWordCount(note.content) }} words
+              </span>
+            </div>
+
+            <!-- Tags -->
+            @if (note.tags.length > 0) {
+              <div class="note-tags">
+                @for (tag of note.tags.slice(0, 3); track tag) {
+                  <ion-badge color="light">{{ tag }}</ion-badge>
+                }
+                @if (note.tags.length > 3) {
+                  <ion-badge color="medium">+{{ note.tags.length - 3 }}</ion-badge>
+                }
+              </div>
+            }
+          </ion-label>
+
+          <ion-button
+            fill="clear"
+            slot="end"
+            (click)="showNoteOptions($event, note)"
+          >
+            <ion-icon slot="icon-only" name="ellipsis-vertical-outline"></ion-icon>
+          </ion-button>
+        </ion-item>
+
+        <!-- Slide Actions -->
+        <ion-item-options side="end">
+          <ion-item-option color="primary" (click)="openNote(note)">
+            <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          </ion-item-option>
+          <ion-item-option color="danger" (click)="deleteNoteSlide(note)">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
+    }
+  </ion-list>
+
+  <!-- Floating Add Button -->
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button (click)="createQuickNote()" color="primary">
+      <ion-icon name="add-outline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

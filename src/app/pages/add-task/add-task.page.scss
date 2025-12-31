@@ -1,0 +1,82 @@
+.preview-card {
+  border-left: 4px solid var(--ion-color-primary);
+  margin-bottom: 20px;
+  transition: border-color 0.3s ease;
+
+  ion-card-title {
+    font-size: 18px;
+    color: var(--ion-text-color);
+  }
+
+  p {
+    color: var(--ion-color-medium);
+    margin-bottom: 8px;
+  }
+
+  ion-note {
+    font-size: 12px;
+  }
+}
+
+ion-list {
+  background: transparent;
+  margin-bottom: 16px;
+
+  ion-item {
+    --background: var(--ion-card-background);
+    margin-bottom: 8px;
+    border-radius: 8px;
+  }
+}
+
+.color-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  padding: 8px 0;
+
+  .color-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+
+    &.selected {
+      border-color: var(--ion-color-dark);
+      transform: scale(1.15);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    ion-icon {
+      color: white;
+      font-size: 24px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    &:hover {
+      transform: scale(1.1);
+    }
+  }
+}
+
+ion-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+
+  ion-icon {
+    color: var(--ion-color-primary);
+  }
+}
+
+.save-btn {
+  margin-top: 24px;
+  --border-radius: 12px;
+}

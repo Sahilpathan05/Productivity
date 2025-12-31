@@ -1,0 +1,153 @@
+.title-container {
+  margin-bottom: 16px;
+
+  .title-input {
+    font-size: 24px;
+    font-weight: 700;
+    --padding-start: 0;
+    --padding-end: 0;
+
+    &::part(native) {
+      padding: 12px 0;
+      border-bottom: 2px solid var(--ion-color-primary);
+    }
+  }
+}
+
+.tags-section {
+  margin-bottom: 20px;
+  padding: 12px;
+  background: var(--ion-color-light);
+  border-radius: 12px;
+
+  .tags-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--ion-color-dark);
+
+    ion-icon {
+      font-size: 18px;
+    }
+
+    ion-button {
+      margin-left: auto;
+    }
+  }
+
+  .tags-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    ion-note {
+      color: var(--ion-color-medium);
+      font-size: 14px;
+    }
+
+    ion-chip {
+      margin: 0;
+
+      ion-icon {
+        cursor: pointer;
+        margin-left: 4px;
+
+        &:hover {
+          color: var(--ion-color-danger);
+        }
+      }
+    }
+  }
+}
+
+.content-container {
+  margin-bottom: 16px;
+
+  .content-textarea {
+    --padding-start: 16px;
+    --padding-end: 16px;
+    --padding-top: 16px;
+    --padding-bottom: 16px;
+    background: var(--ion-card-background);
+    border-radius: 12px;
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 300px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+    &::part(native) {
+      background: transparent;
+    }
+  }
+}
+
+.stats-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--ion-color-light);
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: var(--ion-color-medium);
+
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    ion-icon {
+      font-size: 16px;
+    }
+  }
+
+  .save-status {
+    font-style: italic;
+
+    &.unsaved {
+      color: var(--ion-color-warning-shade);
+    }
+  }
+}
+
+.meta-card {
+  margin: 16px 0;
+
+  ion-card-content {
+    padding: 12px 16px;
+  }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ion-color-medium);
+    font-size: 13px;
+    margin-bottom: 8px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    ion-icon {
+      font-size: 16px;
+    }
+  }
+}
+
+.actions-container {
+  margin-top: 24px;
+  padding-bottom: 24px;
+
+  ion-button {
+    margin-bottom: 12px;
+    --border-radius: 12px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}

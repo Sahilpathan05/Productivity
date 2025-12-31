@@ -1,0 +1,150 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>My Tasks</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="toggleTheme()">
+        <ion-icon
+          slot="icon-only"
+          [name]="isDarkMode() ? 'sunny-outline' : 'moon-outline'"
+        ></ion-icon>
+      </ion-button>
+      <ion-button (click)="exportTasks()">
+        <ion-icon slot="icon-only" name="download-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <!-- Search Bar -->
+  <ion-toolbar color="primary">
+    <ion-searchbar
+      [debounce]="300"
+      placeholder="Search tasks..."
+      (ionInput)="onSearch($event)"
+      [(ngModel)]="searchQuery"
+    ></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Pull to Refresh -->
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="ion-padding">
+    <!-- Stats Summary -->
+    <div class="stats-container">
+      <ion-chip color="success">
+        <ion-icon name="checkmark-circle"></ion-icon>
+        <ion-label>Done: {{ getCompletedCount() }}</ion-label>
+      </ion-chip>
+      <ion-chip color="warning">
+        <ion-icon name="time-outline"></ion-icon>
+        <ion-label>Pending: {{ getPendingCount() }}</ion-label>
+      </ion-chip>
+    </div>
+
+    <!-- Category Filter -->
+    <ion-segment
+      [value]="selectedCategory"
+      (ionChange)="onCategoryChange($event)"
+      [scrollable]="true"
+    >
+      @for (cat of categories; track cat) {
+        <ion-segment-button [value]="cat">
+          <ion-label>{{ cat === 'all' ? 'All' : cat }}</ion-label>
+        </ion-segment-button>
+      }
+    </ion-segment>
+
+    <!-- Empty State -->
+    @if (filteredTasks.length === 0) {
+      <div class="empty-state">
+        <ion-icon name="checkmark-circle-outline"></ion-icon>
+        <h2>No tasks found</h2>
+        <p>
+          @if (searchQuery || selectedCategory !== 'all') {
+            Try adjusting your filters
+          } @else {
+            Tap the + button to create your first task
+          }
+        </p>
+        @if (!searchQuery && selectedCategory === 'all') {
+          <ion-button (click)="addTask()">
+            <ion-icon slot="start" name="add-outline"></ion-icon>
+            Add Task
+          </ion-button>
+        }
+      </div>
+    }
+
+    <!-- Task Cards -->
+    <div class="tasks-container">
+      @for (task of filteredTasks; track task.id) {
+        <ion-card
+          [class.completed]="task.completed"
+          [style.border-left-color]="task.color"
+          (click)="openTask(task)"
+          button="true"
+        >
+          <ion-card-header>
+            <div class="card-header-row">
+              <ion-badge [color]="getCategoryColor(task.category)">
+                {{ task.category }}
+              </ion-badge>
+              <ion-button
+                fill="clear"
+                size="small"
+                (click)="showTaskOptions($event, task)"
+              >
+                <ion-icon
+                  slot="icon-only"
+                  name="ellipsis-vertical-outline"
+                ></ion-icon>
+              </ion-button>
+            </div>
+            <ion-card-title [class.strike]="task.completed">
+              {{ task.title }}
+            </ion-card-title>
+            @if (task.description) {
+              <ion-card-subtitle>
+                {{ task.description.length > 60 ? (task.description | slice:0:60) + '...' : task.description }}
+              </ion-card-subtitle>
+            }
+          </ion-card-header>
+
+          <ion-card-content>
+            <div class="card-footer">
+              <div class="due-date" [class.overdue]="isOverdue(task)">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <span>{{ formatDate(task.dueDate) }}</span>
+              </div>
+
+              <ion-button
+                fill="clear"
+                size="small"
+                [color]="task.completed ? 'success' : 'medium'"
+                (click)="$event.stopPropagation(); toggleTaskComplete(task)"
+              >
+                <ion-icon
+                  slot="icon-only"
+                  [name]="task.completed ? 'checkmark-circle' : 'checkmark-circle-outline'"
+                ></ion-icon>
+              </ion-button>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      }
+    </div>
+  </div>
+
+  <!-- Floating Add Button -->
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button (click)="addTask()">
+      <ion-icon name="add-outline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

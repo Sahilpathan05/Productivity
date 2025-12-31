@@ -1,0 +1,113 @@
+.stats-container {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  ion-chip {
+    --padding-start: 12px;
+    --padding-end: 12px;
+
+    ion-icon {
+      margin-right: 4px;
+    }
+  }
+}
+
+ion-segment {
+  margin-bottom: 16px;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+
+  ion-icon {
+    font-size: 80px;
+    color: var(--ion-color-medium);
+    margin-bottom: 20px;
+  }
+
+  h2 {
+    margin: 0 0 8px;
+    color: var(--ion-color-dark);
+  }
+
+  p {
+    color: var(--ion-color-medium);
+    margin-bottom: 20px;
+  }
+}
+
+.tasks-container {
+  padding-bottom: 80px;
+}
+
+ion-card {
+  margin: 0 0 16px;
+  border-left: 4px solid var(--ion-color-primary);
+  border-radius: 12px;
+  transition: all 0.2s ease;
+
+  &.completed {
+    opacity: 0.7;
+
+    ion-card-title.strike {
+      text-decoration: line-through;
+      color: var(--ion-color-medium);
+    }
+  }
+
+  .card-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  ion-card-title {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  ion-card-subtitle {
+    font-size: 14px;
+    margin-top: 4px;
+    color: var(--ion-color-medium);
+  }
+
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+  }
+
+  .due-date {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    color: var(--ion-color-medium);
+
+    ion-icon {
+      font-size: 16px;
+    }
+
+    &.overdue {
+      color: var(--ion-color-danger);
+      font-weight: 600;
+    }
+  }
+}
+
+ion-searchbar {
+  --background: rgba(255, 255, 255, 0.2);
+  --color: white;
+  --placeholder-color: rgba(255, 255, 255, 0.7);
+  --icon-color: white;
+}

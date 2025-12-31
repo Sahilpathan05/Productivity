@@ -1,0 +1,111 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/notes"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ isNewNote ? 'New Note' : 'Edit Note' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="copyContent()">
+        <ion-icon slot="icon-only" name="copy-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="saveNote()">
+        <ion-icon slot="icon-only" name="checkmark-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <!-- Title Input -->
+  <div class="title-container">
+    <ion-input
+      [(ngModel)]="title"
+      placeholder="Note title..."
+      class="title-input"
+      (ionInput)="onContentChange()"
+      [maxlength]="100"
+    ></ion-input>
+  </div>
+
+  <!-- Tags Section -->
+  <div class="tags-section">
+    <div class="tags-header">
+      <ion-icon name="pricetag-outline" color="primary"></ion-icon>
+      <span>Tags</span>
+      <ion-button fill="clear" size="small" (click)="addTag()">
+        <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+      </ion-button>
+    </div>
+    <div class="tags-container">
+      @if (tags.length === 0) {
+        <ion-note>No tags added</ion-note>
+      }
+      @for (tag of tags; track tag) {
+        <ion-chip color="primary" outline="true">
+          <ion-label>{{ tag }}</ion-label>
+          <ion-icon name="close-outline" (click)="removeTag(tag)"></ion-icon>
+        </ion-chip>
+      }
+    </div>
+  </div>
+
+  <!-- Content Textarea -->
+  <div class="content-container">
+    <ion-textarea
+      #contentTextarea
+      [(ngModel)]="content"
+      placeholder="Start writing your note..."
+      class="content-textarea"
+      (ionInput)="onContentChange()"
+      [autoGrow]="true"
+      [rows]="12"
+    ></ion-textarea>
+  </div>
+
+  <!-- Stats Bar -->
+  <div class="stats-bar">
+    <div class="stat">
+      <ion-icon name="document-text-outline"></ion-icon>
+      <span>{{ getWordCount() }} words</span>
+    </div>
+    <div class="stat">
+      <span>{{ getCharacterCount() }} characters</span>
+    </div>
+    <div class="save-status" [class.unsaved]="hasUnsavedChanges">
+      {{ getSaveStatus() }}
+    </div>
+  </div>
+
+  <!-- Note Metadata (for existing notes) -->
+  @if (note && !isNewNote) {
+    <ion-card class="meta-card">
+      <ion-card-content>
+        <div class="meta-item">
+          <ion-icon name="time-outline"></ion-icon>
+          <span>Created: {{ formatTimestamp(note.createdAt) }}</span>
+        </div>
+        @if (note.updatedAt !== note.createdAt) {
+          <div class="meta-item">
+            <ion-icon name="time-outline"></ion-icon>
+            <span>Modified: {{ formatTimestamp(note.updatedAt) }}</span>
+          </div>
+        }
+      </ion-card-content>
+    </ion-card>
+  }
+
+  <!-- Actions -->
+  <div class="actions-container">
+    <ion-button expand="block" (click)="saveNote()" color="primary">
+      <ion-icon slot="start" name="save-outline"></ion-icon>
+      Save Note
+    </ion-button>
+
+    @if (!isNewNote) {
+      <ion-button expand="block" fill="outline" color="danger" (click)="deleteNote()">
+        <ion-icon slot="start" name="trash-outline"></ion-icon>
+        Delete Note
+      </ion-button>
+    }
+  </div>
+</ion-content>

@@ -1,0 +1,64 @@
+<ion-app>
+  <ion-split-pane contentId="main-content">
+    <!-- Side Menu -->
+    <ion-menu contentId="main-content" type="overlay">
+      <ion-header>
+        <ion-toolbar color="primary">
+          <ion-title>📋 Productivity</ion-title>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content>
+        <ion-list id="navigation-list">
+          <ion-list-header>Navigation</ion-list-header>
+          <ion-note>Stay productive!</ion-note>
+
+          @for (page of appPages; track page.url) {
+            <ion-menu-toggle auto-hide="false">
+              <ion-item
+                routerDirection="root"
+                [routerLink]="[page.url]"
+                routerLinkActive="selected"
+                lines="none"
+                detail="false"
+              >
+                <ion-icon
+                  aria-hidden="true"
+                  slot="start"
+                  [ios]="page.icon + '-outline'"
+                  [md]="page.icon"
+                ></ion-icon>
+                <ion-label>{{ page.title }}</ion-label>
+              </ion-item>
+            </ion-menu-toggle>
+          }
+        </ion-list>
+
+        <!-- Dark Mode Toggle -->
+        <ion-list>
+          <ion-item lines="none">
+            <ion-icon
+              slot="start"
+              [name]="isDarkMode ? 'moon-outline' : 'sunny-outline'"
+            ></ion-icon>
+            <ion-label>Dark Mode</ion-label>
+            <ion-toggle
+              slot="end"
+              [checked]="isDarkMode"
+              (ionChange)="toggleDarkMode($event)"
+            ></ion-toggle>
+          </ion-item>
+        </ion-list>
+      </ion-content>
+
+      <ion-footer>
+        <ion-toolbar>
+          <ion-title size="small">v1.0.0</ion-title>
+        </ion-toolbar>
+      </ion-footer>
+    </ion-menu>
+
+    <!-- Main Content Area -->
+    <ion-router-outlet id="main-content"></ion-router-outlet>
+  </ion-split-pane>
+</ion-app>

@@ -1,0 +1,90 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * This file contains global CSS that applies to the entire application.
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/* Custom Global Styles */
+
+// Smooth transitions for theme changes
+ion-content,
+ion-card,
+ion-item,
+ion-list {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+// Better tap highlight on mobile
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+// Custom scrollbar for webkit browsers
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--ion-color-light);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ion-color-medium);
+  border-radius: 3px;
+}
+
+// Ensure proper safe area handling
+ion-content {
+  --padding-top: env(safe-area-inset-top);
+  --padding-bottom: env(safe-area-inset-bottom);
+}
+
+// Better card shadows
+ion-card {
+  --background: var(--ion-card-background, var(--ion-item-background, var(--ion-background-color, #fff)));
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  border-radius: 16px;
+}
+
+// Action sheet styling
+ion-action-sheet {
+  --button-color: var(--ion-color-primary);
+}
+
+// Toast styling
+ion-toast {
+  --border-radius: 12px;
+}
+
+// Alert styling
+ion-alert {
+  --border-radius: 16px;
+}
+
+// Chip improvements
+ion-chip {
+  --border-radius: 8px;
+}
+
+// Badge improvements
+ion-badge {
+  --border-radius: 6px;
+  --padding-start: 8px;
+  --padding-end: 8px;
+}

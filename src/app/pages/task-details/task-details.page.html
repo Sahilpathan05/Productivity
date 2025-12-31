@@ -1,0 +1,193 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Task Details</ion-title>
+    <ion-buttons slot="end">
+      @if (!isEditing) {
+        <ion-button (click)="toggleEdit()">
+          <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+        </ion-button>
+      } @else {
+        <ion-button (click)="saveChanges()">
+          <ion-icon slot="icon-only" name="checkmark-outline"></ion-icon>
+        </ion-button>
+      }
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  @if (task) {
+    <!-- View Mode -->
+    @if (!isEditing) {
+      <!-- Task Header Card -->
+      <ion-card [style.border-left-color]="task.color" class="task-card">
+        <ion-card-header>
+          <div class="header-badges">
+            <ion-badge [color]="task.completed ? 'success' : 'primary'">
+              {{ task.category }}
+            </ion-badge>
+            @if (task.completed) {
+              <ion-badge color="success">Completed</ion-badge>
+            } @else if (isOverdue()) {
+              <ion-badge color="danger">Overdue</ion-badge>
+            }
+          </div>
+          <ion-card-title [class.completed]="task.completed">
+            {{ task.title }}
+          </ion-card-title>
+        </ion-card-header>
+
+        <ion-card-content>
+          <p class="description">{{ task.description || 'No description provided' }}</p>
+
+          <div class="meta-info">
+            <div class="meta-item">
+              <ion-icon name="calendar-outline"></ion-icon>
+              <span>{{ formatDate(task.dueDate) }}</span>
+            </div>
+            <div class="meta-item">
+              <ion-icon name="time-outline"></ion-icon>
+              <span>Created: {{ formatTimestamp(task.createdAt) }}</span>
+            </div>
+            @if (task.updatedAt !== task.createdAt) {
+              <div class="meta-item">
+                <ion-icon name="time-outline"></ion-icon>
+                <span>Updated: {{ formatTimestamp(task.updatedAt) }}</span>
+              </div>
+            }
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <ion-button
+          expand="block"
+          [color]="task.completed ? 'warning' : 'success'"
+          (click)="toggleComplete()"
+        >
+          <ion-icon
+            slot="start"
+            [name]="task.completed ? 'checkmark-circle-outline' : 'checkmark-circle'"
+          ></ion-icon>
+          {{ task.completed ? 'Mark as Pending' : 'Mark as Done' }}
+        </ion-button>
+
+        <ion-button expand="block" color="danger" fill="outline" (click)="deleteTask()">
+          <ion-icon slot="start" name="trash-outline"></ion-icon>
+          Delete Task
+        </ion-button>
+      </div>
+    }
+
+    <!-- Edit Mode -->
+    @if (isEditing) {
+      <ion-list>
+        <ion-item>
+          <ion-input
+            label="Title"
+            labelPlacement="floating"
+            [(ngModel)]="editTitle"
+            placeholder="Task title"
+          ></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-textarea
+            label="Description"
+            labelPlacement="floating"
+            [(ngModel)]="editDescription"
+            placeholder="Task description"
+            [rows]="4"
+          ></ion-textarea>
+        </ion-item>
+
+        <ion-item>
+          <ion-select
+            label="Category"
+            labelPlacement="floating"
+            [(ngModel)]="editCategory"
+            interface="action-sheet"
+          >
+            @for (cat of categories; track cat) {
+              <ion-select-option [value]="cat">{{ cat }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+
+        <ion-item button="true" id="edit-date-modal">
+          <ion-icon name="calendar-outline" slot="start" color="primary"></ion-icon>
+          <ion-label>
+            <h2>Due Date</h2>
+            <p>{{ formatDate(editDueDate) }}</p>
+          </ion-label>
+        </ion-item>
+
+        <ion-modal trigger="edit-date-modal" [keepContentsMounted]="true">
+          <ng-template>
+            <ion-header>
+              <ion-toolbar>
+                <ion-title>Select Date</ion-title>
+              </ion-toolbar>
+            </ion-header>
+            <ion-content>
+              <ion-datetime
+                presentation="date"
+                [(ngModel)]="editDueDate"
+                (ionChange)="onDateChange($event)"
+              ></ion-datetime>
+            </ion-content>
+          </ng-template>
+        </ion-modal>
+      </ion-list>
+
+      <!-- Color Picker -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="color-palette-outline"></ion-icon>
+            Color
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="color-picker">
+            @for (color of colors; track color) {
+              <button
+                class="color-btn"
+                [style.background-color]="color"
+                [class.selected]="editColor === color"
+                (click)="selectColor(color)"
+              >
+                @if (editColor === color) {
+                  <ion-icon name="checkmark-outline"></ion-icon>
+                }
+              </button>
+            }
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Edit Actions -->
+      <div class="edit-actions">
+        <ion-button expand="block" color="primary" (click)="saveChanges()">
+          <ion-icon slot="start" name="save-outline"></ion-icon>
+          Save Changes
+        </ion-button>
+        <ion-button expand="block" fill="outline" color="medium" (click)="toggleEdit()">
+          Cancel
+        </ion-button>
+      </div>
+    }
+  } @else {
+    <!-- Task Not Found -->
+    <div class="not-found">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <h2>Task Not Found</h2>
+      <p>This task may have been deleted.</p>
+      <ion-button routerLink="/home">Go to Home</ion-button>
+    </div>
+  }
+</ion-content>

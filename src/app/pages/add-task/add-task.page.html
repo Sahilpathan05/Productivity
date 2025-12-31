@@ -1,0 +1,148 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ isEditMode ? 'Edit Task' : 'New Task' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="saveTask()" strong="true">
+        <ion-icon slot="start" name="checkmark-outline"></ion-icon>
+        Save
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <!-- Preview Card -->
+  <ion-card class="preview-card" [style.border-left-color]="selectedColor">
+    <ion-card-header>
+      <ion-card-title>{{ title || 'Task Title' }}</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <p>{{ description || 'Task description will appear here...' }}</p>
+      <ion-note>{{ category }} • {{ formatDisplayDate(dueDate) }}</ion-note>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Form -->
+  <ion-list>
+    <!-- Title Input -->
+    <ion-item>
+      <ion-icon name="text-outline" slot="start" color="primary"></ion-icon>
+      <ion-input
+        label="Title"
+        labelPlacement="floating"
+        placeholder="Enter task title"
+        [(ngModel)]="title"
+        [maxlength]="100"
+        required
+      ></ion-input>
+    </ion-item>
+
+    <!-- Description Input -->
+    <ion-item>
+      <ion-icon name="document-text-outline" slot="start" color="primary"></ion-icon>
+      <ion-textarea
+        label="Description"
+        labelPlacement="floating"
+        placeholder="Enter task description"
+        [(ngModel)]="description"
+        [rows]="4"
+        [maxlength]="500"
+      ></ion-textarea>
+    </ion-item>
+
+    <!-- Category Select -->
+    <ion-item>
+      <ion-icon name="folder-outline" slot="start" color="primary"></ion-icon>
+      <ion-select
+        label="Category"
+        labelPlacement="floating"
+        [(ngModel)]="category"
+        interface="action-sheet"
+      >
+        @for (cat of categories; track cat) {
+          <ion-select-option [value]="cat">{{ cat }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+
+    <!-- Due Date -->
+    <ion-item button="true" id="open-date-modal">
+      <ion-icon name="calendar-outline" slot="start" color="primary"></ion-icon>
+      <ion-label>
+        <h2>Due Date</h2>
+        <p>{{ formatDisplayDate(dueDate) }}</p>
+      </ion-label>
+      @if (dueDate) {
+        <ion-button
+          fill="clear"
+          slot="end"
+          (click)="$event.stopPropagation(); clearDate()"
+        >
+          Clear
+        </ion-button>
+      }
+    </ion-item>
+
+    <!-- Date Picker Modal -->
+    <ion-modal trigger="open-date-modal" #dateModal>
+      <ng-template>
+        <ion-header>
+          <ion-toolbar color="primary">
+            <ion-title>Select Due Date</ion-title>
+            <ion-buttons slot="end">
+              <ion-button (click)="dateModal.dismiss()">Done</ion-button>
+            </ion-buttons>
+          </ion-toolbar>
+        </ion-header>
+        <ion-content>
+          <ion-datetime
+            presentation="date"
+            [min]="getMinDate()"
+            [(ngModel)]="dueDate"
+            (ionChange)="onDateChange($event)"
+            show-default-buttons="true"></ion-datetime>
+        </ion-content>
+      </ng-template>
+    </ion-modal>
+  </ion-list>
+
+  <!-- Color Picker -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="color-palette-outline"></ion-icon>
+        Task Color
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="color-picker">
+        @for (color of colors; track color) {
+          <button
+            class="color-btn"
+            [style.background-color]="color"
+            [class.selected]="selectedColor === color"
+            (click)="selectColor(color)"
+          >
+            @if (selectedColor === color) {
+              <ion-icon name="checkmark-outline"></ion-icon>
+            }
+          </button>
+        }
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Save Button -->
+  <ion-button
+    expand="block"
+    size="large"
+    (click)="saveTask()"
+    class="save-btn"
+  >
+    <ion-icon name="save-outline" slot="start"></ion-icon>
+    {{ isEditMode ? 'Update Task' : 'Create Task' }}
+  </ion-button>
+</ion-content>

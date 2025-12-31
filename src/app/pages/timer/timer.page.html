@@ -1,0 +1,144 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Focus Timer</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <!-- Timer Presets -->
+  <div class="presets-container">
+    @for (preset of presets; track preset.label) {
+      <ion-chip
+        [color]="selectedPreset === preset ? preset.color : 'medium'"
+        [outline]="selectedPreset !== preset"
+        (click)="selectPreset(preset)"
+        [disabled]="isRunning"
+      >
+        <ion-icon [name]="preset.icon"></ion-icon>
+        <ion-label>{{ preset.minutes }}m</ion-label>
+      </ion-chip>
+    }
+  </div>
+
+  <!-- Circular Timer Display -->
+  <div class="timer-container">
+    <div class="timer-circle" [class.running]="isRunning && !isPaused">
+      <!-- Background Circle -->
+      <svg class="progress-ring" viewBox="0 0 260 260">
+        <circle
+          class="progress-ring-bg"
+          cx="130"
+          cy="130"
+          r="120"
+          fill="none"
+          stroke-width="8"
+        />
+        <circle
+          class="progress-ring-progress"
+          [style.stroke]="'var(--ion-color-' + selectedPreset.color + ')'"
+          cx="130"
+          cy="130"
+          r="120"
+          fill="none"
+          stroke-width="8"
+          stroke-linecap="round"
+          [style.stroke-dasharray]="2 * 3.14159 * 120"
+          [style.stroke-dashoffset]="getCircleProgress()"
+        />
+      </svg>
+
+      <!-- Timer Text -->
+      <div class="timer-text">
+        <span class="time-display">{{ formatTime(remainingSeconds) }}</span>
+        <span class="status-text">{{ getStatusText() }}</span>
+        <span class="preset-label">{{ selectedPreset.label }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Control Buttons -->
+  <div class="controls-container">
+    @if (!isRunning || isPaused) {
+      <ion-button
+        size="large"
+        [color]="selectedPreset.color"
+        (click)="startTimer()"
+        class="control-btn"
+      >
+        <ion-icon slot="start" name="play-outline"></ion-icon>
+        {{ isPaused ? 'Resume' : 'Start' }}
+      </ion-button>
+    } @else {
+      <ion-button
+        size="large"
+        color="warning"
+        (click)="pauseTimer()"
+        class="control-btn"
+      >
+        <ion-icon slot="start" name="pause-outline"></ion-icon>
+        Pause
+      </ion-button>
+    }
+
+    <ion-button
+      size="large"
+      fill="outline"
+      color="medium"
+      (click)="resetTimer()"
+      class="control-btn"
+      [disabled]="!isRunning && !isPaused && remainingSeconds === totalSeconds"
+    >
+      <ion-icon slot="start" name="refresh-outline"></ion-icon>
+      Reset
+    </ion-button>
+  </div>
+
+  <!-- Stats Card -->
+  <ion-card class="stats-card">
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="timer-outline"></ion-icon>
+        Today's Focus
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span class="stat-value">{{ sessionsCompleted }}</span>
+          <span class="stat-label">Sessions</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-value">{{ totalFocusMinutes }}</span>
+          <span class="stat-label">Minutes Focused</span>
+        </div>
+      </div>
+
+      <ion-button
+        fill="clear"
+        size="small"
+        color="medium"
+        (click)="resetStats()"
+        class="reset-stats-btn"
+      >
+        Reset Stats
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Tips Card -->
+  <ion-card class="tips-card">
+    <ion-card-content>
+      <h3>🍅 Pomodoro Technique Tips</h3>
+      <ul>
+        <li>Work focused for 25 minutes</li>
+        <li>Take a 5-minute break</li>
+        <li>After 4 sessions, take a longer 15-30 min break</li>
+        <li>Remove distractions during focus time</li>
+      </ul>
+    </ion-card-content>
+  </ion-card>
+</ion-content>
